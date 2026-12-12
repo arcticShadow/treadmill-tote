@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treadmill Tote</title>
+<meta name="description" content="Bet on toy car, marble, duck and flag races from YouTube with friends. Single player with shareable seeds, or online multiplayer by room code.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--b3:#002b36;--b2:#073642;--b1:#586e75;--b0:#839496;--hi:#93a1a1;--y:#b58900;--o:#cb4b16;--r:#dc322f;--bl:#268bd2;--c:#2aa198;--g:#859900}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--b3);color:var(--b0);font:15px/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+h1,h2,h3{color:var(--hi);margin:0;line-height:1.1}
+button,input,select{font:inherit;font-size:16px;color:var(--hi);background:var(--b3);border:2px solid var(--b1);border-radius:0;min-height:44px;padding:6px 10px}
+button{cursor:pointer;font-weight:700}
+button:hover,button:focus-visible{background:var(--hi);color:var(--b3);outline:none}
+button.go{border-color:var(--g);color:var(--g)}button.go:hover,button.go:focus-visible{background:var(--g);color:var(--b3)}
+button.warn{border-color:var(--o);color:var(--o)}button.warn:hover,button.warn:focus-visible{background:var(--o);color:var(--b3)}
+button:disabled{opacity:.35;pointer-events:none}
+input:focus-visible,select:focus-visible{outline:2px solid var(--y)}
+input,select{width:100%}
+a{color:var(--c)}
+label{display:block;font-size:13px;color:var(--b1);margin:10px 0 3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+.box{border:2px solid var(--b1);background:var(--b2);padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--b1)}.num{font-variant-numeric:tabular-nums}
+.up{color:var(--g)}.dn{color:var(--r)}
+.seg{display:flex}.seg button{flex:1}.seg button.on{background:var(--y);border-color:var(--y);color:var(--b3)}
+.tag{display:inline-block;border:2px solid var(--b1);padding:1px 6px;font-size:13px;margin:0 6px 4px 0}
+[hidden]{display:none!important}
+header{border-bottom:4px solid var(--y);background:var(--b2);margin-bottom:14px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:clamp(28px,7vw,44px);font-weight:800;letter-spacing:-.02em}
+header h1 span{color:var(--y)}
+#steps{display:flex;gap:3px;flex-wrap:wrap;max-width:100%}
+#steps i{font-style:normal;min-width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--b1);font-weight:700;font-size:13px}
+#steps i.on{border-color:var(--y);color:var(--b3);background:var(--y)}#steps i.done{border-color:var(--g);color:var(--g)}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.homegrid .box{display:flex;flex-direction:column}.homegrid .box>button:last-child{margin-top:auto}
+.homegrid h2{font-size:22px;margin-bottom:4px}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#bar .code{font-size:22px;font-weight:800;color:var(--y);letter-spacing:.08em}
+#race .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:start;border-bottom:2px solid var(--b1);padding-bottom:12px;margin-bottom:12px}
+#race h2{font-size:clamp(22px,5vw,30px)}
+#field{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:440px;overflow:auto}
+.rn{border:2px solid var(--b1);padding:8px;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;cursor:pointer;background:var(--b3)}
+.rn:hover,.rn.sel{border-color:var(--y)}
+.sw{width:18px;height:18px;outline:1px solid var(--b1)}
+.rn .od{color:var(--y);font-weight:700;text-align:right}
+.rn small{display:block;color:var(--b1);font-size:13px}
+.rn.p1{border-color:var(--g);background:#0d3d2a}.rn.p2,.rn.p3{border-color:var(--c)}
+.rn .pos{font-weight:800;color:var(--g)}
+#stage{margin-top:12px;border:2px solid var(--y);background:#000}
+#stage .vid{aspect-ratio:9/16;max-height:78vh;margin:0 auto}
+#stage .vid>*{width:100%;height:100%;display:block}
+#stage .bar2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;background:var(--b2);border-top:2px solid var(--y)}
+#vstat{color:var(--y);font-weight:700}
+.linkbtn{background:none;border:0;color:var(--b1);text-decoration:underline;min-height:36px;padding:0;font-weight:400}
+.linkbtn:hover,.linkbtn:focus-visible{background:none;color:var(--hi)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.chips button{min-height:36px;padding:2px 10px;font-size:14px}
+.bet{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--b1)}
+.bet b{color:var(--hi)}.bet .x{min-height:36px;padding:0 10px;border-color:var(--r);color:var(--r)}
+#ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:12px}
+#msg{color:var(--o);min-height:1.5em;margin:8px 0 0}
+#status{color:var(--y);font-weight:700}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--b1)}
+th{color:var(--b1);font-size:13px;font-weight:400}td.n,th.n{text-align:right}
+tr.me td{color:var(--hi)}tr.lead td:nth-child(2){color:var(--y);font-weight:700}
+.minibar{height:6px;background:var(--b3);margin-top:4px}.minibar i{display:block;height:100%;background:var(--c)}
+.final{border:4px solid var(--y);padding:18px;text-align:center;margin-bottom:14px;background:var(--b2)}
+.final h2{font-size:clamp(26px,7vw,42px);color:var(--y)}
+.h{border-top:2px solid var(--b1);padding:10px 0}.h:first-of-type{border-top:0}
+.h ol{margin:4px 0;padding-left:22px}
+#net{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Treadmill <span>Tote</span></h1><div class="muted">Bet on toy cars, marbles, ducks and more. Same bankroll for everyone.</div></div>
+  <div id="steps"></div>
+</div></header>
+
+<main class="wrap">
+
+<section id="home" hidden>
+  <div class="homegrid">
+    <form class="box" id="fSingle">
+      <h2>Single player</h2>
+      <p class="muted" style="margin:0">Play a run of races on your own. Send the seed to a friend and they get the same races in the same order, so you can compare bankrolls.</p>
+      <label for="sSeed">Seed (leave blank for a random one)</label>
+      <input id="sSeed" placeholder="e.g. K7Q2X-5" autocomplete="off" autocapitalize="characters">
+      <label for="sN">Races</label>
+      <select id="sN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      <label for="sBank">Starting bankroll ($)</label>
+      <input id="sBank" type="number" min="10" step="10" value="1000" class="num">
+      <p class="muted" style="font-size:13px">Single player pays fixed odds.</p>
+      <button class="go">Start</button>
+    </form>
+    <form class="box" id="fHost">
+      <h2>Host an online game</h2>
+      <p class="muted" style="margin:0">Create a room and send the code or link. Friends join from any device on any network. Your device runs the game, so keep this tab open.</p>
+      <label for="hName">Your name</label>
+      <input id="hName" maxlength="18" required autocomplete="nickname">
+      <label for="hN">Races</label>
+      <select id="hN"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      <label for="hSeed">Seed (optional)</label>
+      <input id="hSeed" placeholder="random" autocomplete="off" autocapitalize="characters">
+      <label for="hBank">Starting bankroll ($)</label>
+      <input id="hBank" type="number" min="10" step="10" value="1000" class="num">
+      <label>Payouts</label>
+      <div class="seg" id="hPay"><button type="button" data-v="tote" class="on">Tote pool</button><button type="button" data-v="fixed">Fixed odds</button></div>
+      <p class="muted" style="font-size:13px" id="payHelp"></p>
+      <button class="go">Create room</button>
+    </form>
+    <form class="box" id="fJoin">
+      <h2>Join a game</h2>
+      <p class="muted" style="margin:0">Enter the room code the host gave you.</p>
+      <label for="jCode">Room code</label>
+      <input id="jCode" maxlength="5" required autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.1em">
+      <label for="jName">Your name</label>
+      <input id="jName" maxlength="18" required autocomplete="nickname">
+      <p id="jMsg" class="muted" style="min-height:1.5em"></p>
+      <button class="go">Join</button>
+    </form>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="box" id="bar">
+    <div id="barInfo"></div>
+    <div class="row" id="barBtns"></div>
+  </div>
+
+  <div id="final"></div>
+
+  <section id="race" class="box">
+    <div class="top">
+      <div><div id="rmeta"></div><h2 id="rtitle"></h2><div class="muted" id="rsub"></div></div>
+      <a id="ylink" target="_blank" rel="noopener"><button type="button">Watch on YouTube</button></a>
+    </div>
+    <div id="field"></div>
+    <p class="muted" style="margin-bottom:0" id="fieldNote"></p>
+    <div id="stage" hidden><div class="vid"><div id="player"></div></div><div class="bar2"><span id="vstat"></span><button id="skip" class="linkbtn" type="button">Video won't play? Unlock reveal</button></div></div>
+  </section>
+
+  <section id="slip" class="box">
+    <div class="row" style="justify-content:space-between"><h3>Your bets</h3><span id="status"></span></div>
+    <form id="betf">
+      <div class="grid4" style="margin-top:8px">
+        <div><label for="br">Competitor</label><select id="br"></select></div>
+        <div><label>Bet type</label><div class="seg" id="typeSeg"><button type="button" data-t="win">Win</button><button type="button" data-t="place" id="placeBtn">Place</button></div></div>
+        <div><label for="ba">Stake ($)</label><input id="ba" type="number" min="1" step="1" value="50" class="num"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <button class="go" style="width:100%;margin-top:10px" id="betBtn">Place bet</button>
+    </form>
+    <p id="msg"></p>
+    <div id="bets"></div>
+    <div id="ctl">
+      <button id="lockBtn" class="warn">Lock bets: they're off!</button>
+      <button id="revealBtn" class="go">Reveal result and pay out</button>
+      <button id="nextBtn" class="go">Next race</button>
+    </div>
+  </section>
+
+  <section id="board" class="box">
+    <h3 style="margin-bottom:6px">Leaderboard</h3>
+    <table><thead><tr><th>#</th><th>Punter</th><th class="n">Bankroll</th><th class="n">Last race</th></tr></thead><tbody id="lb"></tbody></table>
+  </section>
+
+  <section id="hist" class="box" hidden><h3>Race history</h3><div id="hlist"></div></section>
+
+  <section class="box">
+    <h3>How it works</h3>
+    <p class="muted" style="margin:6px 0 0">Win pays if your pick finishes first. Place pays if it finishes in the top 3 (some races are win only). Lock the bets, the video plays, and Reveal unlocks when it ends. In tote games every stake goes into a pool and the backers of the result split it in proportion to their stake; if nobody backed it, stakes come back. Fixed odds pay a set multiple based on the size of the field.</p>
+  </section>
+  <button id="leave" class="warn" style="margin-bottom:30px">Leave game</button>
+</section>
+</main>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const BROKER='wss://broker.hivemq.com:8884/mqtt';
+const NS='treadmilltote/v1/';
+const C={duck:'#f5d020',red:'#dc322f',blue:'#268bd2',black:'#111',white:'#eee',olive:'#6b7a2a',dgreen:'#0f5a3e',lblue:'#7fb0e8',cyan:'#3fc6e0',orange:'#f07a1a',silver:'#b8bcc0',peri:'#8f9fe0',green:'#2e9e4f',grey:'#7d8288',yellow:'#f2c230',lilac:'#c7a0e8',gold:'#c9b46a',lime:'#a6d11d',pink:'#ee6aa7',purple:'#8e3fd6',teal:'#21b3a3',cream:'#efe6cf',navy:'#1d3b8f',sky:'#4fb6e8'};
+const M=n=>[n.toLowerCase(),n+' marble',n.toLowerCase()];
+const MARB=['Purple','Green','Teal','Red','Yellow','Pink','Blue','Orange'].map(M);
+const LIB=[
+ {id:'hw22',yt:'l36-1VrbcV4',title:'Garage treadmill: 22-car survivor',kind:'Hot Wheels treadmill',rule:'Last car left on the belt wins',pl:3,run:[['duck','Rubber Duck','duck'],['redcl','Red Classic Coupe','red'],['bluer','Blue Roundel Racer','blue'],['wedge','Red Wedge Supercar','red'],['blkm','Black Bat Cruiser','black'],['whtm','White Muscle (blue badge)','white'],['olive','Olive Striped Muscle','olive'],['bug','Dark Green Bug','dgreen'],['lbm','Light Blue Muscle','lblue'],['cyan','Cyan Sedan','cyan'],['blkc','Black Classic','black'],['orcv','Orange Convertible','orange'],['whr','White Roadster','white'],['slhr','Silver Hot Rod','silver'],['perh','Periwinkle Blown Rod','peri'],['orm','Orange Muscle','orange'],['grcr','Green Cruiser','green'],['grey','Grey Sedan','grey'],['ylw','Yellow Striped Sports','yellow'],['shel','Orange Striped Shelby','orange'],['redm','Red Classic Muscle','red'],['lil','Lilac Muscle','lilac']]},
+ {id:'hw8',yt:'bwqnDmKUo9I',title:'Showroom treadmill: 8-car survivor',kind:'Hot Wheels treadmill',rule:'Last car left on the belt wins',pl:3,run:[['semi','Red Semi Truck','red'],['osup','Orange Supra (wing)','orange'],['lime','Lime Livery Tuner','lime'],['chg','Black Charger','black'],['omc','Orange Supercar','orange'],['wlm','White Le Mans Racer','white'],['gold','Gold Coupe','gold'],['ytun','Yellow Tuner','yellow']]},
+ {id:'mmcard',yt:'lhvrnxoxQZU',title:'Cardboard box marble race',kind:'Marble race',rule:'First marble over the line wins',pl:3,run:MARB},
+ {id:'mmcreek',yt:'DJQn866YuyA',title:'Creekside marble race',kind:'Marble race',rule:'First marble over the line wins',pl:3,run:MARB},
+ {id:'mmice',yt:'kM32PQaTW68',title:'Ice marble race',kind:'Marble race',rule:'First marble over the line wins',pl:3,run:MARB},
+ {id:'dh5',yt:'AonBNYTmFbI',title:'5-lane downhill drag',kind:'Hot Wheels downhill',rule:'First car to the bottom wins',pl:1,run:[['pink','Pink Blossom Coupe','pink'],['rstr','White Sports (red stripes)','white'],['hatch','White Hatchback','white'],['bkroof','White Coupe (black roof)','black'],['cream','Cream Muscle Car','cream']]},
+ {id:'duckrap',yt:'pk1TCiaaF1c',title:'Rubber ducks down the rapids',kind:'Duck race',rule:'First duck under the bridge wins',pl:3,run:[['de','Germany','#000'],['fr','France','#0055a4'],['it','Italy','#009246'],['gb','United Kingdom','#012169'],['be','Belgium','#fdda24'],['ch','Switzerland','#d52b1e'],['es','Spain','#f1bf00'],['nl','Netherlands','#ae1c28']]},
+ {id:'mmsand',yt:'ew_vyFKi8RU',title:'Sand marble race',kind:'Marble race',rule:'First marble over the line wins',pl:3,run:MARB},
+ {id:'m1gp3',yt:'q7yBXPt9_Ck',title:'Marbula One GP3',kind:'Marble motorsport',rule:'First marble to finish the race wins',pl:1,run:[['borange','Bitter Orange','orange'],['spear','Spearmint','#7fd18a'],['cumin','Black Cumin','#333'],['bornavy','Borage (navy)','navy'],['lemon','Lemongrass','lime'],['calen','Calendula','yellow'],['turm','Turmeric','#f4a259'],['lav','Lavender','lilac'],['chili','Chili Pepper','#b0284a'],['borsky','Borage (sky)','sky']]},
+ {id:'granny',yt:'K-8nMY0RNfQ',title:'Grandmas egg-and-spoon race',kind:'Egg and spoon',rule:'First over the line with the egg wins',pl:1,run:[['red','Red Cardigan','red'],['yellow','Yellow Floral','yellow'],['green','Green Vest','green'],['purple','Purple Tracksuit','purple']]},
+ {id:'snail5',yt:'sXtkVUIU-Ik',title:'5-lane snail race',kind:'Snail race',rule:'First snail to the winner line wins',pl:1,run:[['bolt','Bolt','#8a6a3c'],['slomo','Slomo','#7a5a30'],['zippy','Zippy','#9c7a46'],['milo','Milo','#6e5230'],['turbo','Turbo','#b08850']]},
+ {id:'snailne',yt:'qPdgxRI4KdY',title:'Northern Europe snail race',kind:'Snail race',rule:'First snail to the finish wins',pl:1,run:[['pl','Poland','#dc143c'],['se','Sweden','#006aa7'],['no','Norway','#ba0c2f'],['fi','Finland','#002f6c'],['dk','Denmark','#c8102e']]},
+ {id:'hexfall',yt:'eE0zFZXox6s',title:'Hex fall: every tile drops',kind:'Last one standing',rule:'Last ball still on the tiles wins',pl:1,run:[['in','India','#ff9933'],['pk','Pakistan','#01411c'],['bd','Bangladesh','#006a4e'],['lk','Sri Lanka','#8d153a'],['np','Nepal','#dc143c'],['kz','Kazakhstan','#00afca'],['uz','Uzbekistan','#1eb53a'],['mn','Mongolia','#c4272f']]},
+ {id:'striker',yt:'KlrkfpIchPA',title:'High striker: who rings the bell?',kind:'Strength test',rule:'Highest hit wins',pl:3,run:[['eg','Egypt','#ce1126'],['ma','Morocco','#c1272d'],['tn','Tunisia','#e70013'],['ng','Nigeria','#008751'],['ke','Kenya','#006600']]},
+ {id:'zipline',yt:'7c5Q_TNBp2s',title:'Canyon zipline race',kind:'Zipline race',rule:'First to the finish wins',pl:1,run:[['hr','Croatia','#ff0000'],['gr','Greece','#0d5eaf'],['pt','Portugal','#006600'],['it','Italy','#009246']]},
+ {id:'putt',yt:'JjWFKixktOU',title:'Nordic putt-off',kind:'Putting',rule:'Closest to the hole wins (holed beats everything)',pl:3,run:[['se','Sweden','#006aa7'],['no','Norway','#ba0c2f'],['dk','Denmark','#c8102e'],['fi','Finland','#002f6c'],['ie','Ireland','#169b62']]},
+ {id:'fountain',yt:'Lv80wKoxXec',title:'Fading fountain',kind:'Last one standing',rule:'Last ball held up by the water wins',pl:1,run:[['sa','Saudi Arabia','#006c35'],['ae','UAE','#00732f'],['qa','Qatar','#8a1538'],['kw','Kuwait','#007a3d'],['jo','Jordan','#000'],['om','Oman','#db161b'],['iq','Iraq','#ce1126'],['bh','Bahrain','#ce1126']]},
+ {id:'toycar',yt:'0A8iQ2VTW68',title:'Drop, loop, jump toy cars',kind:'Toy car track',rule:'First car to the finish wins',pl:1,run:[['kr','South Korea','#eee'],['cn','China','#de2910'],['th','Thailand','#2d2a4a'],['my','Malaysia','#010066']]},
+ {id:'stones',yt:'aAdMY2cGZgo',title:'Stone skipping on the lake',kind:'Stone skipping',rule:'Most skips wins',pl:3,run:[['eg','Egypt','#ce1126'],['ma','Morocco','#c1272d'],['tn','Tunisia','#e70013'],['ng','Nigeria','#008751'],['ke','Kenya','#006600']]},
+ {id:'pusher',yt:'Czg5URO-Fk8',title:'Coin pusher: first off the edge',kind:'Coin pusher',rule:'First ball pushed off the edge wins',pl:1,run:[['us','United States','#3c3b6e'],['ca','Canada','#d80621'],['au','Australia','#012169'],['nz','New Zealand','#00247d'],['ie','Ireland','#169b62'],['gb','United Kingdom','#c8102e'],['za','South Africa','#007749'],['jm','Jamaica','#009b3a']]}
+];
+// Results are encoded so nobody spoils them by glancing at the source.
+const RX='D00cEkZdVl8vTRAQFwRWSVYAGAwCClZJVhgcERlNWEcXFhULVkNWCgYMAkdYTRYJAQoGRylDVg0DV1ZfL00NEQEBVklWCBsJEE1YRxscARVWQ1YKGQxWSVYMHAJWQ1YWEQIdR1hNAwkZTVhHGAYZAFYyWEcZAhcEBgtWXy9NBBAGHxgAVkNWAgYKEQtWQ1YREQ4YR1hNBgAQTVhHDQoYCRsYVklWHx0LH01YRxYDAQBWQ1YKBg4aAhFNKUlWAhkGBgoRDlZVL0cGChBHWE0TFxEKGkdYTQQQBh8YAFZDVhUdAR9HWE0NABgDGxJWQ1YKBg4aAhFNWEcAChUJVkNWBxgaEUcpQ1YIGQYXAFZVL0cEGgYVGApWSVYABgQaCBFHWE0AABUDVklWFhEJGAADR1hNFgkBClZJVggGABEBVklWHREBVkNWFR0BH0cpQ1YBHFpWXy9NFg4GABsDVjJYRxAaFw4GDgRHTjRWBxFNWEcSHVZJVggWR1hNEABWQ1YGHE1YRxEcVklWBgBHWE0aCVYyWEcZAgcEGgtWXy9NAAAVA1ZJVg0YEBFNWEcEBhoOVkNWHBEDGAoDTVhHBgoQR1hNBBAGHxgAVkNWAgYKEQtWQ1YKBg4aAhFNKUlWAkUCBFxWXy9NFw0dAx1HKUNWAgYOGgsNTU4+Vh8BFwQDEUcpQ1YWGg4dCUFNTj5WGwEXFgBWOFhNBwsVBhgLEU1OPlYLH0cpQ1YNERcSBBgDVl8vTQQOVjJYRwcbBgwfCgZHTjRWCxNNWEcRCFZJVgQRR1hNGQRWQ1YRGk0pSVYVHRUYBhoAVlUvRx0bVjhYTQQQABtWXy9NEgxWQ1YLG01YRwcKVklWCx9HWE0dAFYyWEcSAAELAA4dC1ZVL0cFDlY4WE0ACg0MFRdWVS9HFwFWOFhNBxEbAREWVlUvRxEIVklWAhVHWE0AC1ZDVg4RTVhHGghWOFhNBBAHBxEXVlUvRwEcVjgJ';
+let RES=null;
+const resOf=id=>{if(!RES){const k='tote',b=atob(RX),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);RES=JSON.parse(new TextDecoder().decode(u))}return RES[id]};
+const race=(G,i=G.ri)=>LIB.find(r=>r.id===G.ids[i]);
+const runName=(r,id)=>(r.run.find(x=>x[0]===id)||[0,id])[1];
+const runCol=c=>C[c]||c;
+
+// ---- seeds ----
+const ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const randCode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ALPHA[b%ALPHA.length]).join('');
+function rng(str){let h=1779033703^str.length;for(const c of str){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function lineup(seed,n){const r=rng(seed),a=LIB.map(x=>x.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function parseSeed(s,n){s=(s||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');if(!s)return{seed:randCode(5),n:+n};const m=s.match(/^([A-Z0-9]+)-(\d+)$/);return m?{seed:m[1],n:Math.min(LIB.length,Math.max(1,+m[2]))}:{seed:s,n:+n}}
+
+// ---- game rules (pure) ----
+const r1=x=>Math.round(x*10)/10;
+const odds=(r,t)=>{const N=r.run.length;return t==='win'?r1(Math.max(1.5,N*0.9)):r1(Math.max(1.1,N/r.pl*0.9))};
+function newGame(o){return{v:1,mode:o.mode,seed:o.seed,n:o.n,ids:lineup(o.seed,o.n),pay:o.pay,bank:o.bank,ri:0,phase:'betting',players:{},bets:[],hist:[],res:null,watched:false,host:o.host||null,ts:Date.now()}}
+function settle(G){
+  const r=race(G),res=resOf(r.id),top=res.slice(0,r.pl);
+  for(const b of G.bets)b.ret=0;
+  if(G.pay==='fixed'){for(const b of G.bets){if(b.t==='win'?res[0]===b.r:top.includes(b.r))b.ret=b.a*odds(r,b.t)}}
+  else{
+    const W=G.bets.filter(b=>b.t==='win'),WP=W.reduce((s,b)=>s+b.a,0),ww=W.filter(b=>b.r===res[0]),ws=ww.reduce((s,b)=>s+b.a,0);
+    if(ws)ww.forEach(b=>b.ret=WP*b.a/ws);else W.forEach(b=>b.ret=b.a);
+    const P=G.bets.filter(b=>b.t==='place'),PP=P.reduce((s,b)=>s+b.a,0),backed=top.filter(id=>P.some(b=>b.r===id));
+    if(backed.length)backed.forEach(id=>{const pb=P.filter(b=>b.r===id),s=pb.reduce((t,b)=>t+b.a,0);pb.forEach(b=>b.ret=PP/backed.length*b.a/s)});else P.forEach(b=>b.ret=b.a);
+  }
+  const net={};
+  for(const b of G.bets){b.ret=Math.round(b.ret*100)/100;net[b.pid]=(net[b.pid]||0)+b.ret-b.a;G.players[b.pid].bal=Math.round((G.players[b.pid].bal+b.ret)*100)/100}
+  G.res=res;G.hist.push({ri:G.ri,id:r.id,top:res.slice(0,Math.max(1,r.pl)),net});
+}
+function apply(G,a,isHost){
+  const p=G.players[a.pid];
+  switch(a.t){
+    case 'join':{const nm=String(a.name||'Player').slice(0,18);if(!p)G.players[a.pid]={name:nm,bal:G.bank};else p.name=nm;return}
+    case 'bet':{
+      if(G.phase!=='betting')return'Betting is closed for this race.';
+      if(!p)return'Join first.';
+      const r=race(G),amt=Math.floor(+a.a);
+      if(!r.run.some(x=>x[0]===a.r))return'Pick a competitor.';
+      if(a.bt==='place'&&r.pl<2)return'This race is win only.';
+      if(!(amt>0))return'Enter a stake above $0.';
+      if(amt>p.bal)return`You only have ${money(p.bal)} left.`;
+      p.bal-=amt;G.bets.push({id:a.id||randCode(6),pid:a.pid,r:a.r,t:a.bt==='place'?'place':'win',a:amt});return}
+    case 'unbet':{if(G.phase!=='betting')return'Betting is closed.';const i=G.bets.findIndex(b=>b.id===a.id&&b.pid===a.pid);if(i<0)return;p.bal+=G.bets[i].a;G.bets.splice(i,1);return}
+  }
+  if(!isHost)return'Only the host can do that.';
+  switch(a.t){
+    case 'lock':if(G.phase==='betting'){G.phase='locked';G.watched=false}return;
+    case 'watched':G.watched=true;return;
+    case 'reveal':if(G.phase==='locked'){settle(G);G.phase='settled'}return;
+    case 'next':if(G.phase!=='settled')return;if(G.ri>=G.n-1){G.phase='done'}else{G.ri++;G.phase='betting';G.bets=[];G.res=null;G.watched=false}return;
+  }
+}
+
+// ---- app state ----
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+const KEY='treadmill-tote-v2';
+let S={role:null,G:null,me:null,name:'',room:null,sel:null,bt:'win'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{const{role,G,me,name,room,bt}=S;localStorage.setItem(KEY,JSON.stringify({role,G,me,name,room,bt}))}catch(e){}};
+if(!S.me)S.me=randCode(8);
+const msg=t=>{$('msg').textContent=t||''};
+
+// ---- networking (MQTT over WebSocket; the host's browser is the referee) ----
+let cli=null,joinTimer=null,netState='';
+function connect(){
+  if(cli){try{cli.end(true)}catch(e){}}
+  if(!window.mqtt){netState='Online play could not load.';render();return}
+  const T=NS+S.room;
+  cli=mqtt.connect(BROKER,{clientId:'tt_'+S.me+'_'+randCode(4),clean:true,connectTimeout:8000,reconnectPeriod:2000,keepalive:30});
+  cli.on('connect',()=>{
+    netState='';
+    if(S.role==='host'){cli.subscribe(T+'/cmd',{qos:1});publish()}
+    else{cli.subscribe(T+'/state',{qos:1});send({t:'join',name:S.name})}
+    render();
+  });
+  cli.on('reconnect',()=>{netState='Reconnecting…';render()});
+  cli.on('offline',()=>{netState='Offline: reconnecting…';render()});
+  cli.on('error',()=>{netState='Connection problem: retrying…';render()});
+  cli.on('message',(topic,buf)=>{
+    let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}
+    if(S.role==='host'&&topic.endsWith('/cmd')){
+      if(!d||!d.pid)return;
+      const err=apply(S.G,d,false);
+      if(err)cli.publish(NS+S.room+'/err/'+d.pid,JSON.stringify({e:err,ts:Date.now()}));
+      save();publish();render();
+    }else if(topic.endsWith('/state')){
+      if(!d||!d.v){S.G=null;netState='The host closed this room.';render();return}
+      const first=!S.G;S.G=d;clearTimeout(joinTimer);if($('msg').textContent==='Sending bet…')msg('');
+      if(first&&!d.players[S.me])send({t:'join',name:S.name});
+      save();render();
+    }else if(topic.includes('/err/')){msg(d.e)}
+  });
+  if(S.role==='player'){
+    cli.subscribe(T+'/err/'+S.me);
+    clearTimeout(joinTimer);
+    joinTimer=setTimeout(()=>{if(!S.G){$('jMsg').textContent='No game found with that code. Check it, or ask the host to keep their tab open.';netState='No game found.';render()}},9000);
+  }
+}
+function publish(){if(S.role==='host'&&cli&&cli.connected){S.G.ts=Date.now();cli.publish(NS+S.room+'/state',JSON.stringify(S.G),{qos:1,retain:true})}}
+function send(a){if(cli&&cli.connected)cli.publish(NS+S.room+'/cmd',JSON.stringify({...a,pid:S.me,ts:Date.now()}),{qos:1})}
+// one entry point for every action
+function act(a){
+  if(S.role==='player'){send(a);msg(a.t==='bet'?'Sending bet…':'');return}
+  const err=apply(S.G,{...a,pid:S.me},true);
+  msg(err||'');save();publish();render();
+}
+
+// ---- YouTube player ----
+let P=null,PV=null,ytReady=false;
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;render()};
+function stage(G){
+  const show=G&&(G.phase==='locked'||G.phase==='settled');
+  $('stage').hidden=!show;
+  const ref=S.role!=='player';
+  $('skip').hidden=!(ref&&G&&G.phase==='locked'&&!G.watched);
+  if(!show){if(P&&P.pauseVideo)try{P.pauseVideo()}catch(e){};return}
+  $('vstat').textContent=G.phase==='settled'?'Replay':G.watched?(ref?'Race over: reveal the result':'Race over: waiting for the host to reveal'):'They\'re off! Reveal unlocks when the video ends';
+  if(!ytReady){$('vstat').textContent='Loading YouTube player…';return}
+  const id=race(G).yt;
+  if(P&&PV===id)return;
+  PV=id;
+  if(P){try{P.loadVideoById(id)}catch(e){}return}
+  P=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:1},events:{
+    onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(x){}},
+    onStateChange:e=>{if(e.data===YT.PlayerState.ENDED&&S.role!=='player'&&S.G&&S.G.phase==='locked'&&!S.G.watched)act({t:'watched'})},
+    onError:()=>{$('vstat').textContent='This video can\'t be embedded: use the YouTube button';$('ylink').hidden=false;$('skip').hidden=S.role==='player'}}});
+}
+
+// ---- rendering ----
+function render(){
+  const G=S.G,inGame=!!(S.role&&G);
+  $('home').hidden=inGame;$('game').hidden=!inGame;
+  $('steps').innerHTML=inGame?G.ids.map((_,i)=>`<i class="${i===G.ri&&G.phase!=='done'?'on':i<G.ri||G.phase==='done'?'done':''}">${i+1}</i>`).join(''):'';
+  if(!inGame){
+    if(S.role==='player'&&S.room){$('jMsg').textContent=netState||'Connecting…'}
+    $('payHelp').textContent=($('hPay').querySelector('.on').dataset.v==='tote')?'Tote: stakes go into a pool; backers of the result split it.':'Fixed odds: set payouts based on field size.';
+    return;
+  }
+  const me=G.players[S.me],ref=S.role!=='player',r=race(G),shown=G.phase==='settled'||G.phase==='done';
+  // top bar
+  const code=G.seed+'-'+G.n;
+  $('barInfo').innerHTML=S.role==='single'
+    ?`<div class="muted">Single player · seed</div><div class="code">${esc(code)}</div>`
+    :`<div class="muted">Room ${S.role==='host'?'(you are the host)':''} · seed ${esc(code)}</div><div class="code">${esc(S.room)}</div>${netState?`<div class="dn">${esc(netState)}</div>`:''}`;
+  $('barBtns').innerHTML=S.role==='single'?`<button type="button" data-copy="seed">Copy seed</button>`:`<button type="button" data-copy="link">Copy invite link</button>`;
+  // final
+  $('final').innerHTML=G.phase==='done'?finalHtml(G):'';
+  $('race').hidden=$('slip').hidden=G.phase==='done';
+  if(G.phase!=='done'){
+    const res=G.res||[];
+    $('rmeta').innerHTML=`<span class="tag">Race ${G.ri+1}/${G.n}</span><span class="tag">${esc(r.kind)}</span><span class="tag">${r.run.length} runners</span><span class="tag">${r.pl>1?'Win or place (top '+r.pl+')':'Win only'}</span>`;
+    $('rtitle').textContent=r.title;$('rsub').textContent=r.rule+'.';
+    $('ylink').href='https://www.youtube.com/shorts/'+r.yt;$('ylink').hidden=G.phase==='betting'||!shown;
+    const pool={};let WP=0;for(const b of G.bets){if(b.t==='win'){WP+=b.a;pool[b.r]=(pool[b.r]||0)+b.a}}
+    const order=shown?[...r.run].sort((a,b)=>((res.indexOf(a[0])+99)%99)-((res.indexOf(b[0])+99)%99)):r.run;
+    $('field').innerHTML=order.map(x=>{const pos=res.indexOf(x[0])+1;
+      const od=G.pay==='fixed'?`${odds(r,'win')}x${r.pl>1?`<small>place ${odds(r,'place')}x</small>`:''}`:(pool[x[0]]?`${(WP/pool[x[0]]).toFixed(2)}x`:'—')+`<small>${pool[x[0]]?money(pool[x[0]])+' to win':'no win bets'}</small>`;
+      const label=shown?(pos?(pos===1?'Winner':pos<=r.pl?ord(pos):''):''):'';
+      return `<div class="rn ${shown&&pos&&pos<=Math.max(1,r.pl)?'p'+Math.min(pos,3):''} ${S.sel===x[0]?'sel':''}" data-r="${esc(x[0])}"><i class="sw" style="background:${runCol(x[2])}"></i><div><b style="color:var(--hi)">${esc(x[1])}</b>${label?`<small>${label}</small>`:''}</div><div class="od num">${shown&&pos&&pos<=Math.max(1,r.pl)?`<span class="pos">${ord(pos)}</span>`:shown?'':od}</div></div>`}).join('');
+    $('fieldNote').textContent=shown?'':G.pay==='tote'?'Figures show the current tote payout per $1 if that runner wins. They move as bets come in.':'Tap a runner to put it on your bet slip.';
+    // slip
+    const betting=G.phase==='betting'&&!!me;
+    if(r.pl<2&&S.bt==='place')S.bt='win';
+    $('br').innerHTML=r.run.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');
+    if(S.sel&&r.run.some(x=>x[0]===S.sel))$('br').value=S.sel;
+    [...$('typeSeg').children].forEach(b=>b.classList.toggle('on',b.dataset.t===S.bt));
+    $('placeBtn').disabled=r.pl<2;
+    $('chips').innerHTML=[10,25,50,100,250].map(v=>`<button type="button" data-a="${v}">$${v}</button>`).join('')+'<button type="button" data-a="half">Half</button><button type="button" data-a="all">All in</button>';
+    $('betf').querySelectorAll('button,select,input').forEach(e=>e.disabled=!betting||(e.id==='placeBtn'&&r.pl<2));
+    const mine=G.bets.filter(b=>b.pid===S.me),others=G.bets.filter(b=>b.pid!==S.me);
+    $('bets').innerHTML=(mine.length?mine.map(b=>betRow(G,r,b,betting,shown)).join(''):`<p class="muted">${me?'No bets yet. You can sit a race out.':'Joining…'}</p>`)
+      +(S.role!=='single'&&others.length?`<p class="muted" style="margin:10px 0 4px">Everyone else</p>`+others.map(b=>betRow(G,r,b,false,shown)).join(''):'');
+    $('status').textContent=me?`Bankroll ${money(me.bal)}`:'';
+    $('lockBtn').hidden=!(ref&&G.phase==='betting');
+    $('revealBtn').hidden=!(ref&&G.phase==='locked');$('revealBtn').disabled=!G.watched;
+    $('nextBtn').hidden=!(ref&&G.phase==='settled');
+    $('nextBtn').textContent=G.ri>=G.n-1?'See final standings':'Next race';
+    if(!ref){const w={betting:'Betting is open. The host locks the race when everyone is in.',locked:G.watched?'Waiting for the host to reveal the result.':'Bets are locked. Watch the race!',settled:'Result is in. The host will start the next race.'}[G.phase];$('ctl').dataset.note=w;$('fieldNote').textContent=w+' '+$('fieldNote').textContent}
+  }
+  stage(G);
+  // leaderboard
+  const ps=Object.entries(G.players).map(([pid,p])=>({pid,...p})).sort((a,b)=>b.bal-a.bal),top=Math.max(1,...ps.map(p=>p.bal)),last=G.hist[G.hist.length-1];
+  $('board').querySelector('h3').textContent=S.role==='single'?'Bankroll':'Leaderboard';
+  $('lb').innerHTML=ps.map((p,k)=>{const dl=last?last.net[p.pid]||0:0;return `<tr class="${p.pid===S.me?'me':''} ${k===0?'lead':''}"><td>${k+1}</td><td>${esc(p.name)}${p.pid===S.me&&S.role!=='single'?' (you)':''}<div class="minibar"><i style="width:${Math.max(0,p.bal)/top*100}%"></i></div></td><td class="n num">${money(p.bal)}</td><td class="n num ${dl>0?'up':dl<0?'dn':'muted'}">${last?(dl>0?'+':'')+money(dl):'—'}</td></tr>`}).join('');
+  // history
+  $('hist').hidden=!G.hist.length;
+  $('hlist').innerHTML=[...G.hist].reverse().map(h=>{const rr=LIB.find(x=>x.id===h.id);return `<div class="h"><b style="color:var(--hi)">Race ${h.ri+1}: ${esc(rr.title)}</b><ol>${h.top.map(id=>`<li>${esc(runName(rr,id))}</li>`).join('')}</ol><div class="muted" id="net">${ps.map(p=>{const v=h.net[p.pid]||0;return `${esc(p.name)} <span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${money(v)}</span>`}).join(' · ')}</div></div>`}).join('');
+}
+function betRow(G,r,b,canRemove,shown){
+  const who=S.role==='single'?'':`<b>${esc((G.players[b.pid]||{}).name||'?')}</b> · `;
+  return `<div class="bet"><div>${who}${b.t==='win'?'Win':'Place'} · ${esc(runName(r,b.r))}${shown&&b.ret!=null?` → <span class="${b.ret>0?'up':'dn'}">${b.ret>0?'returns '+money(b.ret):'lost'}</span>`:''}</div><div class="num">${money(b.a)}</div>${canRemove?`<button class="x" type="button" data-un="${esc(b.id)}" aria-label="Remove bet">×</button>`:'<span></span>'}</div>`;
+}
+function finalHtml(G){
+  const ps=Object.entries(G.players).map(([pid,p])=>({pid,...p})).sort((a,b)=>b.bal-a.bal),w=ps[0],me=G.players[S.me];
+  const code=G.seed+'-'+G.n;
+  if(S.role==='single')return `<div class="final"><div class="muted">Run complete · seed ${esc(code)}</div><h2>${money(me.bal)}</h2><p>from a ${money(G.bank)} start. Send the seed to a friend and see if they can beat it.</p><div class="row" style="justify-content:center"><button type="button" class="go" data-copy="score">Copy my score</button><button type="button" data-again="1">Play this seed again</button><button type="button" data-home="1">New game</button></div></div>`;
+  return `<div class="final"><div class="muted">Meeting over</div><h2>${esc(w?w.name:'Nobody')} takes it</h2><p class="num">${w?money(w.bal):''} from a ${money(G.bank)} start${me?` · you finished on ${money(me.bal)}`:''}</p>${S.role==='host'?'<button type="button" class="go" data-again="1">Rematch with a new seed</button>':''}</div>`;
+}
+
+// ---- events ----
+$('hPay').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;[...$('hPay').children].forEach(b=>b.classList.toggle('on',b===e.target));render()});
+$('fSingle').addEventListener('submit',e=>{e.preventDefault();const{seed,n}=parseSeed($('sSeed').value,$('sN').value);
+  S.role='single';S.room=null;S.G=newGame({mode:'single',seed,n,pay:'fixed',bank:Math.max(10,+$('sBank').value||1000)});apply(S.G,{t:'join',pid:S.me,name:'You'},true);save();render();scrollTo(0,0)});
+$('fHost').addEventListener('submit',e=>{e.preventDefault();const{seed,n}=parseSeed($('hSeed').value,$('hN').value);
+  S.role='host';S.name=$('hName').value.trim()||'Host';S.room=randCode(5);
+  S.G=newGame({mode:'multi',seed,n,pay:$('hPay').querySelector('.on').dataset.v,bank:Math.max(10,+$('hBank').value||1000),host:S.me});
+  apply(S.G,{t:'join',pid:S.me,name:S.name},true);save();connect();render();scrollTo(0,0)});
+$('fJoin').addEventListener('submit',e=>{e.preventDefault();S.role='player';S.room=$('jCode').value.trim().toUpperCase();S.name=$('jName').value.trim()||'Player';S.G=null;netState='';$('jMsg').textContent='Connecting…';save();connect();render()});
+$('field').addEventListener('click',e=>{const el=e.target.closest('.rn');if(!el||!S.G||S.G.phase!=='betting')return;S.sel=el.dataset.r;render();$('slip').scrollIntoView({behavior:'smooth',block:'start'})});
+$('br').addEventListener('change',e=>{S.sel=e.target.value;render()});
+$('typeSeg').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.bt=t;save();render()}});
+$('chips').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const p=S.G.players[S.me];if(!p)return;$('ba').value=a==='all'?Math.floor(p.bal):a==='half'?Math.floor(p.bal/2):a});
+$('betf').addEventListener('submit',e=>{e.preventDefault();act({t:'bet',r:$('br').value,bt:S.bt,a:Math.floor(+$('ba').value),id:randCode(6)})});
+$('bets').addEventListener('click',e=>{const id=e.target.dataset.un;if(id)act({t:'unbet',id})});
+$('lockBtn').addEventListener('click',()=>{act({t:'lock'});setTimeout(()=>$('stage').scrollIntoView({behavior:'smooth'}),50)});
+$('skip').addEventListener('click',()=>act({t:'watched'}));
+$('revealBtn').addEventListener('click',()=>{act({t:'reveal'});$('race').scrollIntoView({behavior:'smooth'})});
+$('nextBtn').addEventListener('click',()=>{S.sel=null;act({t:'next'});scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('click',async e=>{
+  const c=e.target.dataset.copy,ag=e.target.dataset.again,hm=e.target.dataset.home;
+  if(c){const G=S.G,code=G.seed+'-'+G.n,base=location.origin+location.pathname;
+    const txt=c==='seed'?code:c==='link'?`${base}#join=${S.room}`:`I finished a Treadmill Tote run on ${money(G.players[S.me].bal)} (seed ${code}). Beat it: ${base}#seed=${code}`;
+    try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied'}catch(x){prompt('Copy this:',txt)}
+    setTimeout(()=>render(),1200)}
+  if(ag){const G=S.G;
+    if(S.role==='single'){S.G=newGame({mode:'single',seed:G.seed,n:G.n,pay:'fixed',bank:G.bank});apply(S.G,{t:'join',pid:S.me,name:'You'},true)}
+    else if(S.role==='host'){const seed=randCode(5),old=G.players;S.G=newGame({mode:'multi',seed,n:G.n,pay:G.pay,bank:G.bank,host:S.me});for(const pid in old)apply(S.G,{t:'join',pid,name:old[pid].name},true);publish()}
+    save();render();scrollTo(0,0)}
+  if(hm)leave();
+});
+function leave(){if(S.role==='host'&&cli&&cli.connected)cli.publish(NS+S.room+'/state','',{qos:1,retain:true});if(cli){try{cli.end()}catch(x){}cli=null}S.role=null;S.G=null;S.room=null;netState='';if(P){try{P.stopVideo()}catch(x){}}save();render()}
+$('leave').addEventListener('click',()=>{const b=$('leave');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=S.role==='host'?'Tap again to close the room for everyone':'Tap again to leave';setTimeout(()=>{b.dataset.sure='';b.textContent='Leave game'},4000);return}b.dataset.sure='';b.textContent='Leave game';leave()});
+
+// deep links: #join=CODE or #seed=CODE-N
+const h=location.hash.slice(1),hj=h.match(/^join=([A-Z0-9]{5})$/i),hs=h.match(/^seed=([A-Z0-9-]+)$/i);
+if(hj){$('jCode').value=hj[1].toUpperCase();if(!S.G||S.room!==hj[1].toUpperCase()){S.role=null;S.G=null}setTimeout(()=>$('jName').focus(),100)}
+if(hs){$('sSeed').value=hs[1].toUpperCase();if(S.role!=='host'&&S.role!=='player'){S.role=null;S.G=null}}
+if(S.name){$('hName').value=S.name;$('jName').value=S.name}
+if(S.role==='host'||S.role==='player')connect();
+render();
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
