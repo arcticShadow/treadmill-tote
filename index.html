@@ -274,7 +274,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
 const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
-const KEY='treadmill-tote-v2';
+const KEY='treadmill-tote-v2'+(new URLSearchParams(location.search).get('slot')||''); // ?slot=2 lets one browser hold a second player
 let S={role:null,G:null,me:null,name:'',room:null,sel:null,bt:'win'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{const{role,G,me,name,room,bt}=S;localStorage.setItem(KEY,JSON.stringify({role,G,me,name,room,bt}))}catch(e){}};
